@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formula Focus: Centripetal Force</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cambria:wght@400;700&family=Playfair+Display:wght@700;900&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d;
+    --gold:#f0c040; --red:#ff5f6d; --teal:#39d0c8;
+    --blue:#58a6ff; --purple:#c084fc; --green:#3dd68c;
+    --muted:#8b949e; --white:#e6edf3;
+    --glow-gold:0 0 16px rgba(240,192,64,.5);
+    --glow-red:0 0 16px rgba(255,95,109,.5);
+    --glow-teal:0 0 16px rgba(57,208,200,.5);
+    --glow-blue:0 0 16px rgba(88,166,255,.5);
+    --glow-purple:0 0 16px rgba(192,132,252,.5);
+  }
+
+  body{
+    background:var(--bg); color:var(--white);
+    font-family:'Cambria',serif;
+    display:flex; justify-content:center; padding:20px;
+    min-height:100vh;
+  }
+
+  .card{
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:16px; width:100%; max-width:760px; overflow:hidden;
+    box-shadow:0 8px 48px rgba(0,0,0,.6);
+  }
+
+  /* HEADER */
+  .header{
+    padding:20px 28px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(135deg,#161b22 0%,#1a2332 100%);
+  }
+  .badge{
+    background:var(--gold); color:var(--bg);
+    font-family:'Calibri',sans-serif; font-size:10px; font-weight:700;
+    letter-spacing:2px; padding:4px 10px; border-radius:4px; text-transform:uppercase;
+  }
+  .header-title{
+    font-family:'Playfair Display',serif; font-size:20px; font-weight:900;
+  }
+
+  /* FORMULA TOGGLE */
+  .formula-section{ padding:24px 28px 12px; text-align:center; }
+  .toggle{
+    display:inline-flex; background:var(--bg); border:1px solid var(--border);
+    border-radius:8px; padding:4px; margin-bottom:18px; gap:4px;
+  }
+  .toggle button{
+    font-family:'Calibri',sans-serif; font-size:12px; font-weight:700;
+    color:var(--muted); background:none; border:none; padding:8px 18px;
+    border-radius:6px; cursor:pointer; transition:.2s;
+  }
+  .toggle button.active{ background:var(--gold); color:var(--bg); }
+
+  .formula{
+    font-family:'Playfair Display',serif; font-size:54px; font-weight:900;
+    letter-spacing:1px; margin-bottom:6px; min-height:80px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px;}
+  .frac .num{ padding-bottom:4px; }
+  .frac .bar{ width:100%; height:3px; background:var(--muted); }
+  .frac .den{ padding-top:4px; }
+  sup{ font-size:0.55em; vertical-align:top; position:relative; top:-0.4em; }
+
+  .f-F{ color:var(--gold); text-shadow:var(--glow-gold); }
+  .f-m{ color:var(--blue); text-shadow:var(--glow-blue); }
+  .f-v{ color:var(--red); text-shadow:var(--glow-red); }
+  .f-r{ color:var(--teal); text-shadow:var(--glow-teal); }
+  .f-w{ color:var(--purple); text-shadow:var(--glow-purple); }
+  .f-eq{ color:var(--muted); }
+
+  .formula-sub{ font-size:12px; color:var(--muted); font-family:'Calibri',sans-serif; letter-spacing:1px; }
+
+  /* CANVAS */
+  .canvas-wrap{ padding:8px 28px 0; display:flex; justify-content:center; }
+  #stage{ width:100%; max-width:480px; height:auto; }
+
+  .speed-arrow{ filter:drop-shadow(0 0 5px var(--red)); }
+  .force-arrow{ filter:drop-shadow(0 0 5px var(--gold)); }
+
+  /* VARIABLE LEGEND */
+  .legend{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:1px;
+    background:var(--border); border-top:1px solid var(--border);
+  }
+  .legend-item{
+    background:var(--panel); padding:10px 6px; text-align:center; cursor:pointer;
+    transition:background .2s; position:relative; overflow:hidden;
+  }
+  .legend-item:hover, .legend-item.active{ background:#1c2230; }
+  .legend-item::before{
+    content:''; position:absolute; top:0; left:0; width:100%; height:3px; opacity:0; transition:.2s;
+  }
+  .legend-item.active::before{ opacity:1; }
+  .li-F::before{ background:var(--gold); }
+  .li-m::before{ background:var(--blue); }
+  .li-v::before{ background:var(--red); }
+  .li-r::before{ background:var(--teal); }
+  .li-w::before{ background:var(--purple); }
+
+  .legend-sym{ font-family:'Playfair Display',serif; font-size:22px; font-weight:700; }
+  .li-F .legend-sym{ color:var(--gold); }
+  .li-m .legend-sym{ color:var(--blue); }
+  .li-v .legend-sym{ color:var(--red); }
+  .li-r .legend-sym{ color:var(--teal); }
+  .li-w .legend-sym{ color:var(--purple); }
+  .legend-name{ font-size:9px; color:var(--muted); font-family:'Calibri',sans-serif; margin-top:2px; }
+
+  .legend-desc{
+    grid-column:1 / -1; background:var(--bg); padding:0 16px;
+    max-height:0; overflow:hidden; transition:max-height .35s, padding .35s;
+    font-size:12.5px; color:var(--muted); font-family:'Calibri',sans-serif; line-height:1.5;
+  }
+  .legend-desc.open{ max-height:120px; padding:14px 16px; }
+
+  /* SLIDERS */
+  .controls{ padding:18px 28px; border-top:1px solid var(--border); background:linear-gradient(180deg,#161b22 0%,#0f1318 100%); }
+  .controls-title{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; font-family:'Calibri',sans-serif; }
+  .sliders{ display:grid; grid-template-columns:1fr 1fr; gap:14px 28px; }
+  .slider-row label{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px; font-family:'Calibri',sans-serif; }
+  .slider-row label span:first-child{ color:var(--white); font-weight:700; }
+  input[type=range]{ width:100%; appearance:none; height:4px; border-radius:2px; outline:none; cursor:pointer; }
+  input[type=range].s-m{ background:linear-gradient(to right,var(--blue) var(--pct,50%),#30363d var(--pct,50%)); }
+  input[type=range].s-v{ background:linear-gradient(to right,var(--red) var(--pct,50%),#30363d var(--pct,50%)); }
+  input[type=range].s-r{ background:linear-gradient(to right,var(--teal) var(--pct,50%),#30363d var(--pct,50%)); }
+  input[type=range].s-w{ background:linear-gradient(to right,var(--purple) var(--pct,50%),#30363d var(--pct,50%)); }
+  input[type=range]::-webkit-slider-thumb{ appearance:none; width:14px; height:14px; border-radius:50%; border:2px solid var(--bg); cursor:pointer; }
+  input[type=range].s-m::-webkit-slider-thumb{ background:var(--blue); }
+  input[type=range].s-v::-webkit-slider-thumb{ background:var(--red); }
+  input[type=range].s-r::-webkit-slider-thumb{ background:var(--teal); }
+  input[type=range].s-w::-webkit-slider-thumb{ background:var(--purple); }
+
+  .result-row{
+    margin-top:16px; display:flex; align-items:center; justify-content:space-between;
+    background:rgba(240,192,64,.07); border:1px solid rgba(240,192,64,.25);
+    border-radius:8px; padding:12px 18px;
+  }
+  .result-label{ font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-family:'Calibri',sans-serif; }
+  .result-value{ font-family:'Playfair Display',serif; font-size:26px; font-weight:700; color:var(--gold); text-shadow:var(--glow-gold); }
+
+  .footer{ border-top:1px solid var(--border); padding:12px 28px; display:flex; justify-content:space-between; align-items:center; font-family:'Calibri',sans-serif; }
+  .footer-tag{ font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+  .footer-eq{ font-size:11px; color:var(--muted); }
+  .footer-eq span{ color:var(--gold); }
+
+  @keyframes pulse{ 0%{transform:scale(1);} 50%{transform:scale(1.08);} 100%{transform:scale(1);} }
+  .pulse{ animation:pulse .3s ease; }
+
+  @media (max-width:480px){
+    .formula{ font-size:38px; }
+    .legend{ grid-template-columns:repeat(5,1fr); }
+    .legend-sym{ font-size:16px; }
+    .sliders{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <div class="badge">Formula Focus</div>
+    <div class="header-title">Centripetal Force</div>
+  </div>
+
+  <div class="formula-section">
+    <div class="toggle">
+      <button id="btn-v" class="active" onclick="setForm('v')">F = mv&sup2;/r</button>
+      <button id="btn-w" onclick="setForm('w')">F = m&omega;&sup2;r</button>
+    </div>
+    <div class="formula" id="formula"></div>
+    <div class="formula-sub" id="formula-sub">Click a variable below &middot; Drag sliders to explore</div>
+  </div>
+
+  <div class="canvas-wrap">
+    <svg id="stage" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+      <!-- orbit circle -->
+      <circle id="orbit" cx="240" cy="170" r="110" fill="none" stroke="#30363d" stroke-width="1.5"/>
+      <!-- centre cross -->
+      <line x1="225" y1="170" x2="255" y2="170" stroke="#8b949e" stroke-width="1"/>
+      <line x1="240" y1="155" x2="240" y2="185" stroke="#8b949e" stroke-width="1"/>
+      <!-- ω arc near centre -->
+      <circle id="omega-arc" cx="240" cy="170" r="22" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="240" y="135" text-anchor="middle" fill="#c084fc" font-size="20" font-weight="700" font-family="Playfair Display, serif">&omega;</text>
+
+      <!-- radius line -->
+      <line id="radius-line" x1="240" y1="170" x2="240" y2="60" stroke="#39d0c8" stroke-width="2.5"/>
+      <text id="r-label" x="252" y="110" fill="#39d0c8" font-size="20" font-weight="700" font-family="Playfair Display, serif">r</text>
+
+      <!-- mass object (animated around orbit) -->
+      <g id="mass-group">
+        <circle id="mass-dot" cx="240" cy="60" r="13" fill="#58a6ff" filter="drop-shadow(0 0 6px #58a6ff)"/>
+        <text id="m-label" x="240" y="65" text-anchor="middle" fill="#0d1117" font-size="14" font-weight="700" font-family="Playfair Display, serif">m</text>
+
+        <!-- velocity arrow (tangential) -->
+        <line id="v-arrow" class="speed-arrow" x1="240" y1="60" x2="320" y2="60" stroke="#ff5f6d" stroke-width="3" marker-end="url(#arrowRed)"/>
+        <text id="v-label" x="328" y="58" fill="#ff5f6d" font-size="18" font-weight="700" font-family="Playfair Display, serif">v</text>
+
+        <!-- force arrow (toward centre) -->
+        <line id="f-arrow" class="force-arrow" x1="240" y1="60" x2="240" y2="105" stroke="#f0c040" stroke-width="3" marker-end="url(#arrowGold)"/>
+        <text id="f-label" x="248" y="95" fill="#f0c040" font-size="18" font-weight="700" font-family="Playfair Display, serif">F</text>
+      </g>
+
+      <defs>
+        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#ff5f6d"/>
+        </marker>
+        <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#f0c040"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item li-F" onclick="toggleVar('F')">
+      <div class="legend-sym">F</div>
+      <div class="legend-name">Force</div>
+    </div>
+    <div class="legend-item li-m" onclick="toggleVar('m')">
+      <div class="legend-sym">m</div>
+      <div class="legend-name">Mass</div>
+    </div>
+    <div class="legend-item li-v" onclick="toggleVar('v')">
+      <div class="legend-sym">v</div>
+      <div class="legend-name">Speed</div>
+    </div>
+    <div class="legend-item li-r" onclick="toggleVar('r')">
+      <div class="legend-sym">r</div>
+      <div class="legend-name">Radius</div>
+    </div>
+    <div class="legend-item li-w" onclick="toggleVar('w')">
+      <div class="legend-sym">&omega;</div>
+      <div class="legend-name">Ang. vel.</div>
+    </div>
+    <div class="legend-desc" id="legend-desc"></div>
+  </div>
+
+  <div class="controls">
+    <div class="controls-title">&#9656; Interactive &mdash; adjust values</div>
+    <div class="sliders">
+      <div class="slider-row">
+        <label><span>m &mdash; Mass</span><span id="lbl-m" style="color:var(--blue)">1.0 kg</span></label>
+        <input type="range" class="s-m" id="sl-m" min="0.2" max="5" step="0.1" value="1.0" oninput="update()">
+      </div>
+      <div class="slider-row">
+        <label><span>r &mdash; Radius</span><span id="lbl-r" style="color:var(--teal)">1.0 m</span></label>
+        <input type="range" class="s-r" id="sl-r" min="0.2" max="3" step="0.1" value="1.0" oninput="update()">
+      </div>
+      <div class="slider-row" id="row-v">
+        <label><span>v &mdash; Linear speed</span><span id="lbl-v" style="color:var(--red)">2.0 m/s</span></label>
+        <input type="range" class="s-v" id="sl-v" min="0.5" max="10" step="0.1" value="2.0" oninput="update()">
+      </div>
+      <div class="slider-row" id="row-w" style="display:none">
+        <label><span>&omega; &mdash; Angular velocity</span><span id="lbl-w" style="color:var(--purple)">2.0 rad/s</span></label>
+        <input type="range" class="s-w" id="sl-w" min="0.5" max="10" step="0.1" value="2.0" oninput="update()">
+      </div>
+    </div>
+    <div class="result-row">
+      <div>
+        <div class="result-label" id="result-formula">F = mv&sup2;/r</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;font-family:'Calibri',sans-serif;" id="result-breakdown"></div>
+      </div>
+      <div class="result-value" id="result-F">2.0 N</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-tag">A Level Physics &middot; Formula Focus</div>
+    <div class="footer-eq">Force always points <span>toward the centre</span></div>
+  </div>
+
+</div>
+
+<script>
+  let mode = 'v'; // 'v' or 'w'
+  let activeVar = null;
+  let animT = 0;
+  let animId = null;
+
+  const descriptions = {
+    F: "<strong style='color:var(--gold)'>Centripetal Force</strong> (N) — the resultant force directed toward the centre of the circular path. Provided by tension, gravity, friction etc. Does no work, so speed stays constant.",
+    m: "<strong style='color:var(--blue)'>Mass</strong> (kg) — the mass of the object moving in the circle. Appears in both forms of the equation; larger mass needs larger force for the same motion.",
+    v: "<strong style='color:var(--red)'>Linear Speed</strong> (m s&#8315;&#185;) — the tangential speed along the circular path. Related to &omega; by v = &omega;r. In this form, a larger r gives a SMALLER force for the same v.",
+    r: "<strong style='color:var(--teal)'>Radius</strong> (m) — the radius of the circular path. Note the opposite dependence between the two forms: F &prop; 1/r when v is fixed, but F &prop; r when &omega; is fixed.",
+    w: "<strong style='color:var(--purple)'>Angular Velocity</strong> (rad s&#8315;&#185;) — the rate of angle swept. &omega; = 2&pi;f = 2&pi;/T. Related to linear speed by v = &omega;r."
+  };
+
+  function renderFormula(){
+    const f = document.getElementById('formula');
+    if(mode === 'v'){
+      f.innerHTML =
+        '<span class="f-F">F</span>'+
+        '<span class="f-eq">&nbsp;=&nbsp;</span>'+
+        '<span class="frac">'+
+          '<span class="num"><span class="f-m">m</span><span class="f-v">v</span><sup>2</sup></span>'+
+          '<span class="bar"></span>'+
+          '<span class="den f-r">r</span>'+
+        '</span>';
+    } else {
+      f.innerHTML =
+        '<span class="f-F">F</span>'+
+        '<span class="f-eq">&nbsp;=&nbsp;</span>'+
+        '<span class="f-m">m</span>'+
+        '<span class="f-w">&omega;</span><sup class="f-w">2</sup>'+
+        '<span class="f-r">r</span>';
+    }
+  }
+
+  function setForm(m){
+    mode = m;
+    document.getElementById('btn-v').classList.toggle('active', m==='v');
+    document.getElementById('btn-w').classList.toggle('active', m==='w');
+    document.getElementById('row-v').style.display = m==='v' ? '' : 'none';
+    document.getElementById('row-w').style.display = m==='w' ? '' : 'none';
+    document.getElementById('result-formula').innerHTML = m==='v' ? 'F = mv&sup2;/r' : 'F = m&omega;&sup2;r';
+    renderFormula();
+    update();
+  }
+
+  function toggleVar(v){
+    const map = {F:'li-F', m:'li-m', v:'li-v', r:'li-r', w:'li-w'};
+    document.querySelectorAll('.legend-item').forEach(el=>el.classList.remove('active'));
+    const desc = document.getElementById('legend-desc');
+
+    if(activeVar === v){
+      activeVar = null;
+      desc.classList.remove('open');
+      return;
+    }
+    activeVar = v;
+    document.querySelector('.'+map[v]).classList.add('active');
+    desc.innerHTML = descriptions[v];
+    desc.classList.add('open');
+  }
+
+  function update(){
+    const m = parseFloat(document.getElementById('sl-m').value);
+    const r = parseFloat(document.getElementById('sl-r').value);
+
+    document.getElementById('lbl-m').textContent = m.toFixed(1) + ' kg';
+    document.getElementById('lbl-r').textContent = r.toFixed(1) + ' m';
+
+    let F, omega, v;
+    if(mode === 'v'){
+      v = parseFloat(document.getElementById('sl-v').value);
+      document.getElementById('lbl-v').textContent = v.toFixed(1) + ' m/s';
+      F = m * v * v / r;
+      omega = v / r;
+      document.getElementById('result-breakdown').textContent =
+        `m=${m.toFixed(1)} kg, v=${v.toFixed(1)} m/s, r=${r.toFixed(1)} m  →  ω = v/r = ${omega.toFixed(2)} rad/s`;
+    } else {
+      omega = parseFloat(document.getElementById('sl-w').value);
+      document.getElementById('lbl-w').textContent = omega.toFixed(1) + ' rad/s';
+      F = m * omega * omega * r;
+      v = omega * r;
+      document.getElementById('result-breakdown').textContent =
+        `m=${m.toFixed(1)} kg, ω=${omega.toFixed(1)} rad/s, r=${r.toFixed(1)} m  →  v = ωr = ${v.toFixed(2)} m/s`;
+    }
+
+    document.getElementById('result-F').textContent = F.toFixed(2) + ' N';
+
+    // Update slider track fills
+    ['m','r','v','w'].forEach(key=>{
+      const sl = document.getElementById('sl-'+key);
+      const min = parseFloat(sl.min), max = parseFloat(sl.max), val = parseFloat(sl.value);
+      sl.style.setProperty('--pct', ((val-min)/(max-min)*100).toFixed(1)+'%');
+    });
+
+    // Update SVG geometry: orbit radius scales with r, rotation speed scales with omega
+    const baseR = 60, scaleR = 25; // px per metre (clamped)
+    const orbitR = Math.min(120, Math.max(40, baseR + (r-1)*scaleR));
+    document.getElementById('orbit').setAttribute('r', orbitR);
+
+    // pulse result
+    const res = document.getElementById('result-F');
+    res.classList.remove('pulse'); void res.offsetWidth; res.classList.add('pulse');
+    setTimeout(()=>res.classList.remove('pulse'), 300);
+
+    currentOmega = omega;
+    currentOrbitR = orbitR;
+  }
+
+  let currentOmega = 2, currentOrbitR = 60;
+  const cx = 240, cy = 170;
+
+  function animate(){
+    animT += currentOmega * 0.02; // angle increment scaled by ω
+    const x = cx + currentOrbitR * Math.sin(animT);
+    const y = cy - currentOrbitR * Math.cos(animT);
+
+    document.getElementById('mass-dot').setAttribute('cx', x);
+    document.getElementById('mass-dot').setAttribute('cy', y);
+    document.getElementById('m-label').setAttribute('x', x);
+    document.getElementById('m-label').setAttribute('y', y+5);
+
+    // radius line
+    document.getElementById('radius-line').setAttribute('x2', x);
+    document.getElementById('radius-line').setAttribute('y2', y);
+    document.getElementById('r-label').setAttribute('x', cx + (x-cx)*0.55 + 10);
+    document.getElementById('r-label').setAttribute('y', cy + (y-cy)*0.55 - 5);
+
+    // tangential velocity direction (perpendicular to radius, direction of motion)
+    const tx = Math.cos(animT), ty = Math.sin(animT);
+    const vLen = 36;
+    const vx2 = x + tx*vLen, vy2 = y + ty*vLen;
+    document.getElementById('v-arrow').setAttribute('x1', x);
+    document.getElementById('v-arrow').setAttribute('y1', y);
+    document.getElementById('v-arrow').setAttribute('x2', vx2);
+    document.getElementById('v-arrow').setAttribute('y2', vy2);
+    document.getElementById('v-label').setAttribute('x', vx2 + tx*16);
+    document.getElementById('v-label').setAttribute('y', vy2 + ty*16);
+
+    // centripetal force direction (toward centre)
+    const dx = cx - x, dy = cy - y;
+    const dist = Math.sqrt(dx*dx+dy*dy);
+    const fLen = 32;
+    const fx2 = x + (dx/dist)*fLen, fy2 = y + (dy/dist)*fLen;
+    document.getElementById('f-arrow').setAttribute('x1', x);
+    document.getElementById('f-arrow').setAttribute('y1', y);
+    document.getElementById('f-arrow').setAttribute('x2', fx2);
+    document.getElementById('f-arrow').setAttribute('y2', fy2);
+    document.getElementById('f-label').setAttribute('x', fx2 + (dx/dist)*14 - 4);
+    document.getElementById('f-label').setAttribute('y', fy2 + (dy/dist)*14 + 4);
+
+    animId = requestAnimationFrame(animate);
+  }
+
+  // init
+  renderFormula();
+  update();
+  animate();
+</script>
+</body>
+</html>
